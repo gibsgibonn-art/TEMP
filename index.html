@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Фотосъёмка: список</title>
+<meta name="claude:search" content="Чек-лист для фотографа на телефоне: готовый список из 91 сотрудника, ищете по части фамилии и отмечаете, кто уже сфотографирован. Работает на iPhone, данные хранятся в телефоне. Похоже на простой список дел с поиском.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Фотосписок">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  --bg:#f5f6f4;--surface:#ffffff;--ink:#1c2420;--muted:#6b756f;--line:#dfe3df;
+  --accent:#1f7a4d;--accent-ink:#ffffff;--done-bg:#e6f3ec;--warn:#b3402a;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#121513;--surface:#1b201d;--ink:#eef2ef;--muted:#9aa49e;--line:#2d3430;--accent:#4cc38a;--accent-ink:#0b1a12;--done-bg:#18281f;--warn:#ff8a70}
+}
+:root[data-theme="dark"]{--bg:#121513;--surface:#1b201d;--ink:#eef2ef;--muted:#9aa49e;--line:#2d3430;--accent:#4cc38a;--accent-ink:#0b1a12;--done-bg:#18281f;--warn:#ff8a70}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px 40px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0 8px}
+.top{display:flex;align-items:center;gap:10px}
+.search{flex:1;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:0 14px;font-size:17px;outline:none;-webkit-appearance:none}
+.search:focus{border-color:var(--accent)}
+.icon{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-size:22px;line-height:1}
+.stat{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 6px;font-size:15px;color:var(--muted)}
+.stat b{color:var(--ink);font-size:19px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tab{flex:1;height:38px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-size:15px}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.menu{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;display:none;gap:8px;flex-direction:column}
+.menu.open{display:flex}
+.btn{height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-size:16px;padding:0 14px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+li button.row{width:100%;display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 14px;text-align:left;border-radius:12px;border:1.5px solid var(--line);background:var(--surface)}
+li button.row:active{transform:scale(.99)}
+.chk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;color:transparent;font-size:18px;font-weight:700}
+.nm{flex:1;min-width:0}.name{display:block;font-size:18px;word-break:break-word}
+.meta{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+li.done button.row{background:var(--done-bg);border-color:var(--accent)}
+li.done .chk{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+li.done .name{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.empty{text-align:center;color:var(--muted);padding:36px 12px}
+.setup h1{font-size:24px;margin:22px 0 6px}
+.setup p{color:var(--muted);margin:0 0 12px}
+textarea{width:100%;min-height:46vh;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:12px;font:17px/1.4 inherit;font-family:inherit;outline:none;resize:vertical}
+textarea:focus{border-color:var(--accent)}
+.setup .btn{width:100%;margin-top:10px}
+.hint{font-size:14px;color:var(--muted);margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="main">
+    <header>
+      <div class="top">
+        <input class="search" id="q" type="search" placeholder="Начните вводить фамилию" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <button class="icon" id="menuBtn" aria-label="Меню">⋯</button>
+      </div>
+      <div class="menu" id="menu">
+        <button class="btn danger" id="resetMarks">Снять все отметки</button>
+      </div>
+      <div class="stat"><span><b id="done">0</b> из <span id="total">0</span> сфотографировано</span><span id="left"></span></div>
+      <div class="bar"><i id="fill"></i></div>
+      <div class="tabs">
+        <button class="tab" data-f="all" aria-pressed="true">Все</button>
+        <button class="tab" data-f="todo" aria-pressed="false">Осталось</button>
+        <button class="tab" data-f="done" aria-pressed="false">Готово</button>
+      </div>
+    </header>
+    <ul id="list"></ul>
+    <div class="empty" id="empty" hidden>Никого не найдено. Достаточно части фамилии или имени.</div>
+  </section>
+
+</div>
+<script>
+(function(){
+  var DATA="1|1|Чехонина Лариса Николаевна\n1|2|Максин Богдан Андреевич\n1|3|Арапова Наталья Ивановна\n1|4|Афанасьев Дмитрий Владимирович\n1|5|Амелин Павел Александрович\n1|6|Наумова Инна Александровна\n1|7|Казаков Вадим Валерьевич\n1|8|Пантелеева Наталья Викторовна\n1|9|Кузнецова Ирина Сергеевна\n1|10|Жаркова Эльвира Александровна\n1|11|Мирошниченко Геннадий Евгеньевич\n1|12|Кривоногов Михаил Александрович\n1|13|Лакалина Ольга Игоревна\n1|14|Климакина Ирина Юрьевна\n1|15|Лощинина Ольга Николаевна\n1|16|Шарапова Светлана Александровна\n1|17|Шурыгин Станислав Константинович\n1|18|Постегин Сергей Анатольевич\n1|19|Егоров Михаил Сергеевич\n1|20|Просветов Сергей Алексеевич\n1|21|Комаров Олег Викторович\n1|22|Исайкин Антон Олегович\n2|23|Мавричев Александр Михайлович\n2|24|Милехин Евгений Александрович\n2|25|Коваленкова Наталия Петровна\n2|26|Мартынов Сергей Александрович\n2|27|Абрамкина Ольга Сергеевна\n2|28|Сазонова Екатерина Вячеславовна\n2|29|Ефремов Максим Валерьевич\n2|30|Денисова Ирина Александровна\n2|31|Лезина Анна Андреевна\n2|32|Иванова Светлана Игоревна\n2|33|Урядов Виталий Игоревич\n2|34|Дементьев Михаил Павлович\n2|35|Акопян Лилия Сергеевна\n2|36|Ларин Сергей Александрович\n2|37|Пономарева Алина Александровна\n2|38|Романова Марина Геннадьевна\n2|39|Страхов Евгений Константинович\n2|40|Иващенко Ольга Владимировна\n2|41|Рассказова Екатерина Александровна\n2|42|Пчелинцева Юлия Вадимовна\n2|43|Живодров Алексей Алексеевич\n2|44|Агудина Наталья Александровна\n2|45|Малышева Надежда Владимировна\n3|46|Искоркина Наталья Викторовна\n3|47|Куршев Владислав Сергеевич\n3|48|Богданова Алия Хамзяевна\n3|49|Рогачёва Екатерина Владимировна\n3|50|Феоктистова Олеся Владимировна\n3|51|Гордеева Полина Дмитриевна\n3|52|Гаврилин Евгений Владимирович\n3|53|Свищёв Сергей Леонтьевич\n3|54|Башарина Татьяна Олеговна\n3|55|Афанасьев Дмитрий Сергеевич\n3|56|Седова Елена Ивановна\n3|57|Кривобочек Юлия Витальевна\n3|58|Карпушева Юлия Николаевна\n3|59|Рыженко Иван Александрович\n3|60|Чикишева Анастасия Сергеевна\n3|61|Тужилова Анастасия Васильевна\n3|62|Кевелайтис Максим Валентинович\n3|63|Подогова Ирина Сергеевна\n3|64|Пасхина Ольга Петровна\n3|65|Копытцев Сергей Алексеевич\n3|66|Зрячев Андрей Викторович\n3|67|Тамонов Александр Алексеевич\n4|68|Плачинда Константин Константинович\n4|69|Лайко Ольга Александровна\n4|70|Пчелинцева Оксана Владимировна\n4|71|Кузнецова Марина Александровна\n4|72|Зверева Юлия Александровна\n4|73|Кирсанова Дарья Сергеевна\n4|74|Шпагилева Юлия Андреевна\n4|75|Филиппова Светлана Анатольевна\n4|76|Батурина Анастасия Денисовна\n4|77|Коптев Александр Романович\n4|78|Нагаева Гульнара Хатимовна\n4|79|Ларцева Евгения Михайловна\n4|80|Лаптев Евгений Анатольевич\n4|81|Калинкина Елена Сергеевна\n4|82|Абрамова Татьяна Александровна\n4|83|Чекин Виталий Игоревич\n4|84|Ефремов Дмитрий Александрович\n4|85|Дельнов Сергей Владимирович\n4|86|Абукарова Светлана Абукаровна\n4|87|Краюхин Евгений Юрьевич\n4|88|Чернышова Евгения Алексеевна\n4|89|Миронова Виктория Андреевна\n4|90|Борисов Артем Иванович\n4|91|Бузыкина Наталья Владимировна";
+  var KEY='photo-done-v2', LIST=DATA.split("\n").map(function(l){var a=l.split("|");return {pg:+a[0],no:+a[1],n:a[2],d:false}});
+  var S={f:'all',q:''}, armed=false;
+  var $=function(id){return document.getElementById(id)};
+
+  try{var r=JSON.parse(localStorage.getItem(KEY)||'[]'); LIST.forEach(function(p){ if(r.indexOf(p.no)>=0)p.d=true; });}catch(e){}
+  function save(){ try{localStorage.setItem(KEY,JSON.stringify(LIST.filter(function(p){return p.d}).map(function(p){return p.no})));}catch(e){} }
+  function norm(s){return s.toLowerCase().replace(/ё/g,'е')}
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  function render(){
+    var terms=norm(S.q).split(/\s+/).filter(Boolean), html='', shown=0, done=0;
+    LIST.forEach(function(p,i){
+      if(p.d)done++;
+      var n=norm(p.n);
+      for(var k=0;k<terms.length;k++){ if(n.indexOf(terms[k])<0 && !(/^\d+$/.test(terms[k])&&String(p.no)===terms[k])) return; }
+      if(S.f==='todo'&&p.d) return;
+      if(S.f==='done'&&!p.d) return;
+      shown++;
+      html+='<li class="'+(p.d?'done':'')+'"><button class="row" data-i="'+i+'"><span class="chk">✓</span><span class="nm"><span class="name">'+esc(p.n)+'</span><span class="meta">стр. '+p.pg+' · № '+p.no+'</span></span></button></li>';
+    });
+    $('list').innerHTML=html;
+    $('empty').hidden=shown>0;
+    $('done').textContent=done;
+    $('total').textContent=LIST.length;
+    $('left').textContent=done===LIST.length?'Все готовы':'Осталось '+(LIST.length-done);
+    $('fill').style.width=(done/LIST.length*100)+'%';
+  }
+
+  $('list').addEventListener('click',function(e){
+    var b=e.target.closest('button.row'); if(!b) return;
+    var p=LIST[+b.getAttribute('data-i')]; p.d=!p.d; save();
+    if(S.q){ S.q=''; $('q').value=''; render(); $('q').focus(); window.scrollTo(0,0); }
+    else render();
+    if(navigator.vibrate){try{navigator.vibrate(15)}catch(e){}}
+  });
+  $('q').addEventListener('input',function(){S.q=this.value; render();});
+  $('q').addEventListener('keydown',function(e){ if(e.key==='Enter'){ this.blur(); } });
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){
+    t.addEventListener('click',function(){
+      S.f=t.getAttribute('data-f');
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(x){x.setAttribute('aria-pressed',x===t?'true':'false')});
+      render();
+    });
+  });
+  $('menuBtn').addEventListener('click',function(){ $('menu').classList.toggle('open'); armed=false; $('resetMarks').textContent='Снять все отметки'; });
+  $('resetMarks').addEventListener('click',function(){
+    if(!armed){ armed=true; this.textContent='Нажмите ещё раз: снять все отметки'; return; }
+    armed=false; this.textContent='Снять все отметки';
+    LIST.forEach(function(p){p.d=false}); save(); $('menu').classList.remove('open'); render();
+  });
+  render();
+  if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('./sw.js').catch(function(){}); }catch(e){} }
+})();
+</script>
+</body>
+</html>
