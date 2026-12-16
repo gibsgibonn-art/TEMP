@@ -14,7 +14,7 @@ body{padding:calc(env(safe-area-inset-top) + 6px) 6px calc(env(safe-area-inset-b
 #app{height:100%;overflow-y:auto;padding:18px 14px 40px;max-width:900px;margin:auto}
 .in{animation:in .35s steps(8)}@keyframes in{from{clip-path:inset(0 0 100% 0);filter:brightness(2)}to{clip-path:inset(0)}}
 h1{font-size:28px;border-bottom:4px double var(--d);padding-bottom:6px;margin-bottom:12px}
-button,input{font:inherit;color:var(--g);background:#0000;border:2px solid var(--d);text-shadow:inherit;padding:10px;border-radius:0}
+label,.cap{display:block;margin-top:8px}.note{font-size:19px;border-left:4px solid var(--d);padding-left:8px;margin:8px 0;text-align:left;overflow-wrap:anywhere}select{width:100%;font:inherit;color:var(--g);background:var(--bg);border:2px solid var(--d);border-radius:0;padding:10px}button,input{font:inherit;color:var(--g);background:#0000;border:2px solid var(--d);text-shadow:inherit;padding:10px;border-radius:0}
 button{cursor:pointer;box-shadow:3px 3px 0 #0d4a22}
 button:active,button.on{background:var(--g);color:#021;text-shadow:none;box-shadow:none;transform:translate(3px,3px)}
 input{width:100%;min-width:0;background:#0006;user-select:text}
@@ -50,7 +50,9 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const num=v=>Math.max(0,parseFloat(String(v).replace(',','.'))||0);
-const wt=w=>w===null?'свой вес':w+' кг';
+const wt=(w,u)=>w===null?'свой вес':u?'дырка '+w:w+' кг';
+const units=(u,a)=>`<select ${a} aria-label="Как отмечать вес"><option value="">Вес в кг</option><option value="h" ${u?'selected':''}>Номер дырки</option></select>`;
+const note=t=>t?`<p class="note">${esc(t)}</p>`:'';
 const mmss=t=>{t=Math.max(0,t|0);return String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 const b=(a,t,c='',d='')=>`<button data-a="${a}" class="${c}" ${d}>${t}</button>`;
 const inp=(id,v,l,mode='decimal')=>`<label>${l}<input id="${id}" inputmode="${mode}" value="${esc(v)}" autocomplete="off"></label>`;
@@ -60,7 +62,7 @@ function verdict(e){
  if(e.custom)return'';
  const p=S.log.find(x=>!x.custom&&x.day===e.day);if(!p)return'первая запись';
  let score=0,found=0;
- e.ex.forEach(x=>{const o=p.ex.find(y=>y.name===x.name);if(!o)return;found=1;
+ e.ex.forEach(x=>{const o=p.ex.find(y=>y.name===x.name);if(!o||(o.u||'')!==(x.u||''))return;found=1;
   const n=Math.min(o.sets.length,x.sets.length),sum=(s,f)=>s.slice(0,n).reduce((a,v)=>a+f(v),0);
   const ton=v=>(v.w||0)*v.r,rep=v=>v.r;
   score+=Math.sign(sum(x.sets,ton)-sum(o.sets,ton)||sum(x.sets,rep)-sum(o.sets,rep))});
@@ -74,32 +76,34 @@ ${b('mode',edit?'✔ Выйти из редактирования':'✎ Реда
 <div class="row">${b('go','＋ Своё упражнение','','data-v="custom"')}${b('go','≡ Журнал','','data-v="log"')}</div>`},
 
 edit(){return`<h1>${DAYS[day]}</h1>${S.plan[day].map((x,i)=>`<div class="box"><div class="row"><input data-f="name" data-i="${i}" value="${esc(x.name)}">${b('delex','✕','s red',`data-i="${i}"`)}</div>
-${x.sets.map((s,j)=>`<div class="row"><span class="s">${j+1}.</span><input data-f="w" data-i="${i}" data-j="${j}" inputmode="decimal" value="${s.w??''}" placeholder="свой вес" aria-label="Вес, кг"><span class="s">×</span><input data-f="r" data-i="${i}" data-j="${j}" inputmode="numeric" value="${s.r}" aria-label="Повторы">${b('delset','−','s',`data-i="${i}" data-j="${j}"`)}</div>`).join('')}
+<div class="row">${units(x.u,`data-f="u" data-i="${i}"`)}</div>
+<div class="row"><input data-f="note" data-i="${i}" value="${esc(x.note||'')}" placeholder="Комментарий" aria-label="Комментарий"></div>
+${x.sets.map((s,j)=>`<div class="row"><span class="s">${j+1}.</span><input data-f="w" data-i="${i}" data-j="${j}" inputmode="decimal" value="${s.w??''}" placeholder="свой вес" aria-label="Вес или номер дырки"><span class="s">×</span><input data-f="r" data-i="${i}" data-j="${j}" inputmode="numeric" value="${s.r}" aria-label="Повторы">${b('delset','−','s',`data-i="${i}" data-j="${j}"`)}</div>`).join('')}
 ${b('addset','＋ подход','w',`data-i="${i}"`)}</div>`).join('')}
-<div class="box">Новое упражнение${form()}${b('addex','＋ Добавить упражнение','w')}</div>${b('go','◀ Готово','w','data-v="home"')}`},
+<div class="box"><div class="cap">Новое упражнение</div>${form()}${b('addex','＋ Добавить упражнение','w')}</div>${b('go','◀ Готово','w','data-v="home"')}`},
 
 custom(){return`<h1>Своё упражнение</h1><div class="box">${form()}</div>${b('custom','▶ Тренироваться','w big')}${b('go','◀ Назад','w','data-v="home"')}`},
 
 run(){const s=S.ses,x=s.ex[s.i],set=x.sets[s.j],total=s.ex.reduce((a,e)=>a+e.sets.length,0),done=s.done.reduce((a,e)=>a+e.sets.length,0);
- const head=`<div class="bar"><i style="width:${done/total*100}%"></i></div><div class="c"><div class="ex">${esc(x.name)}</div>`;
+ const head=`<div class="bar"><i style="width:${done/total*100}%"></i></div><div class="c"><div class="ex">${esc(x.name)}</div>${s.st==='confirm'?'':note(x.note)}`;
  const tail=b('stop','■ Прервать и сохранить','w red');
- if(s.st==='ready')return head+`<div>Подход ${s.j+1} из ${x.sets.length}</div><div class="val">${wt(set.w)} × ${set.r}</div></div>${b('begin','▶ Приступаю к выполнению','w big')}${tail}`;
- if(s.st==='work')return head+`<div>Подход ${s.j+1}: ${wt(set.w)} × ${set.r}</div><div class="clock" id="clk">00:00</div></div>${b('end','■ Закончить выполнение','w big on')}${tail}`;
- if(s.st==='confirm')return head+`<div class="val">Я сделал</div></div><div class="row">${inp('w',set.w??'','Кг')}${inp('r',set.r,'Повторений','numeric')}</div>${b('own','Свой вес','w')}
+ if(s.st==='ready')return head+`<div>Подход ${s.j+1} из ${x.sets.length}</div><div class="val">${wt(set.w,x.u)} × ${set.r}</div></div>${b('begin','▶ Приступаю к выполнению','w big')}${tail}`;
+ if(s.st==='work')return head+`<div>Подход ${s.j+1}: ${wt(set.w,x.u)} × ${set.r}</div><div class="clock" id="clk">00:00</div></div>${b('end','■ Закончить выполнение','w big on')}${tail}`;
+ if(s.st==='confirm')return head+`<div class="val">Я сделал</div></div><div class="row">${inp('w',set.w??'',x.u?'Дырка №':'Кг')}${inp('r',set.r,'Повторений','numeric')}</div>${b('own','Свой вес','w')}${inp('nt',x.note||'','Комментарий','text')}
 <p class="c" style="margin-top:14px">Отдых</p><div class="row">${[3,4,5].map(m=>b('rest',m+' мин','',`data-v="${m}"`)).join('')}</div>
 <div class="row"><input id="own" inputmode="decimal" placeholder="минут" aria-label="Свой отдых, минут">${b('rest','Своё','s')}</div>${b('skip','Без отдыха ▶','w')}${tail}`;
- return`<div class="c"><div>Отдых</div><div class="clock" id="clk"></div><div>Дальше: ${esc(x.name)}<br>подход ${s.j+1} из ${x.sets.length}</div><div class="val">${wt(set.w)} × ${set.r}</div></div>${b('ready',s.j?'Следующий подход ▶':'Следующее упражнение ▶','w big')}${tail}`},
+ return`<div class="c"><div>Отдых</div><div class="clock" id="clk"></div><div>Дальше: ${esc(x.name)}<br>подход ${s.j+1} из ${x.sets.length}</div><div class="val">${wt(set.w,x.u)} × ${set.r}</div></div>${b('ready',s.j?'Следующий подход ▶':'Следующее упражнение ▶','w big')}${tail}`},
 
 log(){let prev='';return`<h1>Журнал</h1>${S.log.length?'':'<p>Записей пока нет. Проведи тренировку, и она появится здесь.</p>'}
 ${S.log.map((e,i)=>{const d=new Date(e.at),date=d.toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'long',year:'numeric'}),h=date!==prev?`<h1>${date}</h1>`:'';prev=date;
 return h+`<details class="box"><summary>${d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})} · ${e.custom?'Своё упражнение':DAYS[e.day]} · ${mmss(e.dur)}<br>${e.mark||''}${e.cut?' (прервана)':''}</summary>
-${e.ex.map(x=>`<p>${esc(x.name)}<br>${x.sets.map(s=>`${wt(s.w)} × ${s.r} (${mmss(s.t)})`).join('<br>')}</p>`).join('')}${b('dellog','Удалить запись','w red',`data-i="${i}"`)}</details>`}).join('')}
+${e.ex.map(x=>`<p>${esc(x.name)}${note(x.note)||'<br>'}${x.sets.map(s=>`${wt(s.w,x.u)} × ${s.r} (${mmss(s.t)})`).join('<br>')}</p>`).join('')}${b('dellog','Удалить запись','w red',`data-i="${i}"`)}</details>`}).join('')}
 <div class="row">${b('export','Копия в файл')}${b('import','Загрузить копию')}</div>${b('go','◀ Назад','w','data-v="home"')}`}
 };
-const form=()=>`${inp('n','','Название','text')}<div class="row">${inp('c',3,'Подходы','numeric')}${inp('fw','','Кг','decimal')}${inp('fr',10,'Повторы','numeric')}</div><small>Пустой вес означает «свой вес»</small>`;
+const form=()=>`${inp('n','','Название','text')}<div class="row">${inp('c',3,'Подходы','numeric')}${inp('fw','','Вес / №','decimal')}${inp('fr',10,'Повторы','numeric')}</div><div class="row">${units('','id="fu"')}</div>${inp('fn','','Комментарий (по желанию)','text')}<small>Пустой вес означает «свой вес»</small>`;
 function readForm(){const name=$('n').value.trim();if(!name){alert('Впиши название упражнения');return}
  const w=$('fw').value.trim()===''?null:num($('fw').value),r=num($('fr').value);
- return{id:uid(),name,sets:Array.from({length:Math.min(30,num($('c').value)|0||1)},()=>({w,r}))}}
+ return{id:uid(),name,u:$('fu').value,note:$('fn').value.trim(),sets:Array.from({length:Math.min(30,num($('c').value)|0||1)},()=>({w,r}))}}
 
 function render(){
  const key=view+(S.ses?S.ses.st+S.ses.i+S.ses.j:'')+day*(view==='edit');
@@ -120,10 +124,12 @@ function finish(cut){const s=S.ses;
  S.ses=null;view=s.done.length?'log':'home';lock&&lock.release().catch(()=>{})}
 // фиксируем подход: журнал, план, следующий шаг
 function commit(){const s=S.ses,x=s.ex[s.i],set=x.sets[s.j];
- set.w=$('w').value.trim()===''?null:num($('w').value);set.r=num($('r').value);
+ set.w=$('w').value.trim()===''?null:num($('w').value);set.r=num($('r').value);x.note=$('nt').value.trim();
  const p=!s.custom&&S.plan[s.day].find(e=>e.id===x.id);
+ if(p)p.note=x.note;
  if(p&&p.sets[s.j])p.sets[s.j]={w:set.w,r:set.r};
- let d=s.done.find(e=>e.id===x.id);if(!d)s.done.push(d={id:x.id,name:x.name,sets:[]});
+ let d=s.done.find(e=>e.id===x.id);if(!d)s.done.push(d={id:x.id,name:x.name,u:x.u,sets:[]});
+ d.note=x.note;
  d.sets.push({w:set.w,r:set.r,t:s.took});
  if(++s.j>=x.sets.length){s.j=0;s.i++}
  if(s.i>=s.ex.length){finish(false);return false}
@@ -155,7 +161,7 @@ const A={
 };
 app.onclick=e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a](t.dataset)!==false){save();render()}};
 app.oninput=e=>{const d=e.target.dataset,v=e.target.value;if(!d.f)return;const x=S.plan[day][d.i];
- if(d.f==='name')x.name=v;else x.sets[d.j][d.f]=d.f==='w'&&v.trim()===''?null:num(v);save()};
+ if(['name','note','u'].includes(d.f))x[d.f]=v;else x.sets[d.j][d.f]=d.f==='w'&&v.trim()===''?null:num(v);save()};
 setInterval(tick,250);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
 setTimeout(()=>$('boot').remove(),2100);
